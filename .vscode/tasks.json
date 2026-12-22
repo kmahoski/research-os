@@ -1,0 +1,90 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Research OS — Install",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["install", "--frozen-lockfile"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Research OS — Start Public Web",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["dev"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Research OS — Check",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["check"],
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Research OS — Unit and Storage Tests",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["test"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Research OS — Build",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["build"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Research OS — Browser Tests",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["test:e2e"],
+      "dependsOn": ["Research OS — Build"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Research OS — Interface Review",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["test:e2e", "accessibility", "polish"],
+      "dependsOn": ["Research OS — Build"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Research OS — Browser Transfer Test",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["test:transfer"],
+      "options": { "env": { "PLAYWRIGHT_BROWSERS_PATH": "${workspaceFolder}/build/test-engines" } },
+      "dependsOn": ["Research OS — Build"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Research OS — Preview Build",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["start"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Research OS — Continue Current Edition",
+      "type": "process",
+      "command": "codex",
+      "args": [
+        "Read AGENTS.md, Research-OS-Codex-Master-Prompt.md and docs/PROGRESS.md. Verify the working tree, preserve Public and resume the first unfinished task."
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

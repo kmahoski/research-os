@@ -1,0 +1,224 @@
+.graph-page .graph-filters {
+  margin-bottom: 14px;
+}
+.graph-filters select.grow {
+  max-width: none;
+  min-width: 0;
+}
+.graph-board {
+  container-type: inline-size;
+  background:
+    radial-gradient(circle at 50% 50%, var(--tint) 0, transparent 38%),
+    radial-gradient(var(--strong-line) 0.7px, transparent 0.95px) 0 0 / 15px 15px,
+    var(--rail);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 14px;
+  border-radius: 16px;
+}
+.map {
+  position: relative;
+}
+.map > svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.map > svg path {
+  fill: none;
+  stroke-width: 1.4px;
+  stroke: color-mix(in srgb, var(--muted) 37%, var(--line));
+}
+.map > svg path.lit {
+  stroke: var(--accent-fg);
+  stroke-width: 2px;
+}
+.map button {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  translate: 0 -50%;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--bezel), var(--shadow);
+}
+.map .hub {
+  width: 25%;
+  left: 37.5%;
+  flex-direction: column;
+  color: var(--ink);
+  border: 1px solid var(--accent-fg);
+  box-shadow:
+    0 0 0 5px var(--tint),
+    var(--shadow-lift);
+  padding: 16px 13px;
+  gap: 9px;
+}
+.hub span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--accent-fg);
+}
+.hub strong {
+  font-size: 14px;
+  letter-spacing: -0.025em;
+  font-weight: 625;
+  text-wrap: balance;
+}
+.neighbour {
+  padding: 10px 11px;
+  gap: 9px;
+  text-align: left;
+  height: 58px;
+  width: 28%;
+}
+.map button:is(:hover, :focus-visible) {
+  box-shadow:
+    0 0 0 1px var(--accent-fg),
+    var(--shadow-lift);
+  background: var(--surface);
+  color: var(--accent-fg);
+}
+.west {
+  left: 0;
+}
+.east {
+  right: 0;
+}
+.neighbour small,
+.neighbour strong {
+  display: block;
+}
+.neighbour strong {
+  font-size: 13px;
+  font-weight: 570;
+  letter-spacing: -0.01em;
+}
+.neighbour small {
+  font-size: 11px;
+  font-weight: 470;
+  margin-bottom: 2px;
+}
+.node-symbol {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-fg);
+  background: color-mix(in srgb, currentColor 9%, var(--surface));
+}
+.node-symbol.Note {
+  color: var(--warning);
+}
+.node-symbol.Project {
+  color: var(--success);
+}
+.neighbour::after,
+.neighbour::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--muted);
+}
+.west::after {
+  right: -4px;
+}
+.east::before {
+  left: -4px;
+}
+.west::before,
+.east::after {
+  display: none;
+}
+.graph-meta,
+.graph-meta small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.graph-meta {
+  margin-top: 11px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.graph-heading {
+  font-size: 17px;
+  margin: 25px 0 14px;
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.graph-heading span {
+  font-size: 12px;
+  font-weight: 510;
+  color: var(--muted);
+}
+@container (max-width:660px) {
+  .map {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0 !important;
+  }
+  .map > svg {
+    display: none;
+  }
+  .map button {
+    position: relative;
+    translate: none;
+    top: auto !important;
+    left: auto;
+    right: auto;
+  }
+  .map .hub {
+    width: 100%;
+    left: auto;
+    margin: 2px auto 8px;
+  }
+  .neighbour {
+    width: calc(100% - 23px);
+    margin-left: 23px;
+  }
+  .map .neighbour::before {
+    display: block;
+    left: -14px;
+    top: -10px;
+    height: calc(50% + 10px);
+    width: 13px;
+    border-radius: 0 0 0 6px;
+    background: none;
+    border: 0;
+    border-left: 1px solid var(--muted);
+    border-bottom: 1px solid var(--muted);
+  }
+  .map .neighbour::after {
+    display: none;
+  }
+  .map .neighbour:not(:last-child) {
+    position: relative;
+  }
+  .map .neighbour:not(:last-child)::after {
+    display: block;
+    border: 0;
+    background: var(--muted);
+    left: -14px;
+    top: 46%;
+    width: 1px;
+    height: 55%;
+  }
+  .graph-filters select:last-child {
+    width: 100%;
+    max-width: none;
+  }
+}

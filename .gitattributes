@@ -1,0 +1,3 @@
+# Migration comparisons require byte-for-byte copies, including PDF cross-reference lines.
+*.pdf binary
+*.zip binary

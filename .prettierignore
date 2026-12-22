@@ -1,0 +1,12 @@
+.next
+out
+node_modules
+build
+public/pdfjs
+pnpm-lock.yaml
+next-env.d.ts
+src/domain/example.json
+docs/fixtures
+AGENTS.md
+Research-OS-Codex-Master-Prompt.md
+START-HERE.md

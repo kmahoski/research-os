@@ -1,0 +1,533 @@
+{
+  "items": [
+    {
+      "id": "ellison2026",
+      "title": "Graph Neural Networks for Protein Classification",
+      "type": "Paper",
+      "format": "Manuscript",
+      "body": "",
+      "project": [
+        "Protein Classification"
+      ],
+      "tags": "GNNs, Proteins, Classification",
+      "key": "ellison2026",
+      "author": "Mara Ellison, Theo Voss, Lina Park",
+      "year": "2026",
+      "pos": 1,
+      "marks": [],
+      "related": [
+        "review",
+        "py",
+        "contact",
+        "pooling",
+        "comparison",
+        "graphfig"
+      ],
+      "pages": [
+        [
+          [
+            "h",
+            "Abstract"
+          ],
+          [
+            "p",
+            "A protein can bring residues close together in space even when they lie far apart along its sequence. Graph neural networks can capture both local residue interactions and global structural patterns. We use small, synthetic graphs to examine how this distinction shapes a classification task. A pair of graphs with identical neighbor counts illustrates what a classifier can miss when it combines information across a structure."
+          ],
+          [
+            "figure",
+            "pipeline"
+          ],
+          [
+            "h",
+            "1. Introduction"
+          ],
+          [
+            "p",
+            "Imagine a chain of six beads. Bend the chain until its ends touch. The order of the beads stays the same, yet the first and last beads now share a neighborhood. In a drawing of the chain, a single extra edge records that change."
+          ],
+          [
+            "p",
+            "This simple example motivates a question about protein classification. If two structures belong to different categories, which differences can a graph preserve, and which of those differences can a model recognize? We separate these questions by following one graph from its initial representation to a single prediction."
+          ]
+        ],
+        [
+          [
+            "h",
+            "2. Representing a Structure"
+          ],
+          [
+            "p",
+            "Each node in a residue graph represents one position in the chain. An edge records a relationship between two positions. In the bead example, one set of edges follows the chain and another records which beads touch. Keeping the two edge types distinct preserves the reason each pair is linked."
+          ],
+          [
+            "h",
+            "2.1. What an Edge Changes"
+          ],
+          [
+            "p",
+            "Consider the shortest path from bead 1 to bead 6. Along the chain it takes five steps. With the extra contact it takes one. A single edge can change which parts of a graph exchange information in one step."
+          ],
+          [
+            "table",
+            [
+              [
+                "Graph",
+                "Edges",
+                "Steps from 1 to 6"
+              ],
+              [
+                "Open chain",
+                "5",
+                "5"
+              ],
+              [
+                "Chain with end contact",
+                "6",
+                "1"
+              ]
+            ]
+          ],
+          [
+            "h",
+            "2.2. The Role of Node Order"
+          ],
+          [
+            "p",
+            "A drawing can label the same six beads in many ways. Renumbering the nodes should leave the graph prediction unchanged. To test this property, carry each feature and each edge along with its node. Changing the physical order of the chain would pose a different question."
+          ]
+        ],
+        [
+          [
+            "h",
+            "3. From Nodes to a Graph Representation"
+          ],
+          [
+            "p",
+            "In a message passing layer, each node receives a summary of its neighbors. A shared update rule combines that summary with the previous state of the node. After two layers, a node can reflect information from positions up to two steps away."
+          ],
+          [
+            "h",
+            "3.1. Reading Out the Graph"
+          ],
+          [
+            "p",
+            "To assign one label to the entire graph, we need a single representation. Mean pooling averages the final node vectors. If the graph has n nodes and each vector is denoted by hᵢ, the pooled vector is"
+          ],
+          [
+            "math",
+            "\\mathbf{z}_G = \\frac{1}{n}\\sum_{i=1}^{n}\\mathbf{h}_i."
+          ],
+          [
+            "p",
+            "A sum is independent of the order of its terms. The graph vector therefore stays the same when the node vectors are reordered."
+          ],
+          [
+            "h",
+            "3.2. A Counterexample"
+          ],
+          [
+            "p",
+            "Consider two abstract contact graphs, a six-node ring and two separate triangles. Give every node the same initial feature. Each node sees two identical neighbors, so the same update repeats everywhere in both graphs. The two graphs have different connectivity but identical pooled representations. A classifier that sees only those representations must give them the same prediction."
+          ]
+        ],
+        [
+          [
+            "h",
+            "4. Evaluating a Classification"
+          ],
+          [
+            "p",
+            "Suppose a reader supplies two fictional labels, A and B, for a collection of toy graphs. The table below describes twenty imaginary predictions. Its purpose is to show how a summary score can obscure a difference between classes. We chose these counts by hand to illustrate the calculation."
+          ],
+          [
+            "table",
+            [
+              [
+                "True class",
+                "Predicted A",
+                "Predicted B"
+              ],
+              [
+                "A",
+                "13",
+                "2"
+              ],
+              [
+                "B",
+                "2",
+                "3"
+              ]
+            ]
+          ],
+          [
+            "h",
+            "4.1. Reading the Counts"
+          ],
+          [
+            "p",
+            "The diagonal contains sixteen correct predictions, giving an overall accuracy of 80%. Among the fifteen graphs in class A, thirteen are recognized. Only three of the five graphs in class B receive their correct label. Balanced accuracy gives the two class recalls equal weight."
+          ],
+          [
+            "math",
+            "\\frac{1}{2}\\left(\\frac{13}{15}+\\frac{3}{5}\\right)\\approx 73.3\\%."
+          ],
+          [
+            "h",
+            "4.2. A Useful Baseline"
+          ],
+          [
+            "p",
+            "Predicting A every time would already give 75% accuracy. That rule would miss every member of class B. The more informative question is which errors the extra five percentage points represent. In this example, the classifier recovers three B cases at the cost of two new errors on A."
+          ]
+        ],
+        [
+          [
+            "h",
+            "5. Limitations and Open Questions"
+          ],
+          [
+            "p",
+            "The examples isolate three choices that are easy to conflate. A graph determines which relationships are visible. A model determines which differences survive aggregation. The evaluation determines how heavily each mistake counts. A strong score alone cannot tell us which structural features a classifier used."
+          ],
+          [
+            "h",
+            "5.1. A Thought Experiment"
+          ],
+          [
+            "p",
+            "Return to the ring and the two triangles. For each node, check whether its two neighbors share an edge. In the ring, no pair qualifies. In the triangles, every pair does. This observation identifies a distinction that the earlier node updates missed and gives a concrete way to explain the failure."
+          ],
+          [
+            "h",
+            "5.2. Further Reading"
+          ],
+          [
+            "p",
+            "For a mathematical account of this limitation, look for treatments of graph isomorphism and the expressive power of message passing. For the evaluation example, compare discussions of class imbalance, recall, and balanced accuracy."
+          ],
+          [
+            "p",
+            "When reading a protein classification paper, record what each edge means, how the authors combine node representations, and which baseline makes the reported result informative. Link each note to the passage that supports it."
+          ]
+        ]
+      ],
+      "short": "Protein Classification",
+      "venue": "Research OS · Sample manuscript",
+      "fav": true,
+      "attached": false
+    },
+    {
+      "id": "review",
+      "title": "Literature Review",
+      "type": "Document",
+      "format": "Markdown",
+      "body": "# Literature Review\n\n## Graph Representations of Proteins\n\nThe sequence of a protein describes the order of its residues. A graph adds another way to describe the same object, by recording which residues are neighbors in space.\n\n### From Sequence to Structure\n\nA useful distinction is the difference between **connectivity** and **order**. Two nodes can share an edge even when their sequence positions are far apart [@ellison2026, p. 1].\n\n### Aggregation and Readout\n\nMean pooling converts a set of node states into a graph representation.\n\n$$\\mathbf{z}_G = \\frac{1}{|V|}\\sum_{i \\in V}\\mathbf{h}_i$$\n\nWhat information is lost during pooling?\n",
+      "project": [
+        "Protein Classification"
+      ],
+      "tags": "Thesis, Draft",
+      "key": "review",
+      "author": "",
+      "year": "",
+      "pos": 1,
+      "marks": [],
+      "related": [
+        "ellison2026",
+        "pooling"
+      ],
+      "fav": true,
+      "attached": false
+    },
+    {
+      "id": "py",
+      "title": "protein_graph.py",
+      "type": "Code",
+      "format": "Python",
+      "body": "\"\"\"Compare two illustrative graphs with the same node degrees.\"\"\"\n\nfrom collections import Counter\n\n\ndef degrees(edges):\n    counts = Counter(i for edge in edges for i in edge)\n    return sorted(counts.values())\n\n\ndef triangle_count(edges):\n    neighbors = {}\n    for i, j in edges:\n        neighbors.setdefault(i, set()).add(j)\n        neighbors.setdefault(j, set()).add(i)\n\n    shared = sum(len(neighbors[i] & neighbors[j]) for i, j in edges)\n    return shared // 3\n\n\nring = [(i, (i + 1) % 6) for i in range(6)]\ntriangles = [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3)]\nassert degrees(ring) == degrees(triangles)\nprint(triangle_count(ring), triangle_count(triangles))\n",
+      "project": [
+        "Protein Classification"
+      ],
+      "tags": "Python, Graphs",
+      "key": "py",
+      "author": "",
+      "year": "",
+      "pos": 1,
+      "marks": [],
+      "related": [
+        "contact",
+        "ellison2026",
+        "comparison"
+      ],
+      "attached": false
+    },
+    {
+      "id": "pooling",
+      "title": "Notes on Graph Readout",
+      "type": "Article",
+      "format": "Markdown",
+      "body": "# Notes on Graph Readout\n\nA readout function turns the final node states into a fixed-length vector. Choosing one means deciding which distinctions between graphs should matter to the classifier.\n\n## Sum or Mean?\n\nTake a set of identical node vectors and duplicate every element. Sum pooling doubles the result, while mean pooling leaves it unchanged.\n\n$$\\operatorname{mean}(H) = \\frac{1}{n}\\sum_{i=1}^n h_i$$\n\nNeither operator can recover a connection pattern that never reached the node states. A six-node ring and two disjoint triangles provide a compact test case.\n\n## Questions to Explore\n\n- Can the model tell how many nodes there are?\n- Can it distinguish disconnected components?\n- How does a local count of triangles change the representation?",
+      "project": [
+        "Protein Classification",
+        "Graph Learning"
+      ],
+      "tags": "Pooling, Readout",
+      "key": "pooling",
+      "author": "Mara Ellison",
+      "year": "2026",
+      "pos": 1,
+      "marks": [],
+      "related": [
+        "ellison2026",
+        "py",
+        "review"
+      ],
+      "venue": "Research OS · Sample article",
+      "attached": false
+    },
+    {
+      "id": "tex",
+      "title": "Methods and Notation",
+      "type": "Document",
+      "format": "LaTeX",
+      "body": "\\section{Graph Classification}\nLet $G = (V,E)$ denote a graph with node set $V$ and edges $E$.\n\n\\subsection{Mean Pooling}\nThe graph representation is the average of the final node states.\n\\[\n\\mathbf{z}_G = \\frac{1}{|V|}\\sum_{i \\in V} \\mathbf{h}_i\n\\]\nThe sum is invariant to the ordering of the nodes. See \\cite{ellison2026} for a worked example.\n",
+      "project": [
+        "Protein Classification"
+      ],
+      "tags": "",
+      "key": "tex",
+      "author": "",
+      "year": "",
+      "pos": 1,
+      "marks": [],
+      "related": [
+        "review",
+        "ellison2026"
+      ],
+      "attached": false
+    },
+    {
+      "id": "graphfig",
+      "title": "Graph Classification Pipeline",
+      "type": "Visualization",
+      "format": "Diagram",
+      "body": "",
+      "project": [
+        "Protein Classification"
+      ],
+      "tags": "Figure, Overview",
+      "key": "graphfig",
+      "author": "",
+      "year": "",
+      "pos": 1,
+      "marks": [],
+      "related": [
+        "ellison2026",
+        "contact"
+      ],
+      "attached": false
+    },
+    {
+      "id": "contact",
+      "title": "Toy Graph Edges",
+      "type": "Dataset",
+      "format": "CSV",
+      "body": "graph,source,target\nring,0,1\nring,1,2\nring,2,3\nring,3,4\nring,4,5\nring,5,0\ntriangles,0,1\ntriangles,1,2\ntriangles,2,0\ntriangles,3,4\ntriangles,4,5\ntriangles,5,3",
+      "project": [
+        "Protein Classification"
+      ],
+      "tags": "",
+      "key": "contact",
+      "author": "",
+      "year": "",
+      "pos": 1,
+      "marks": [],
+      "related": [
+        "py",
+        "comparison"
+      ],
+      "attached": false
+    },
+    {
+      "id": "model",
+      "title": "Mean Pooling Baseline",
+      "type": "Model",
+      "format": "JSON",
+      "body": "{\n  \"name\": \"toy-mean-v1\",\n  \"layers\": 2,\n  \"aggregation\": \"mean\",\n  \"readout\": \"mean\",\n  \"nodeFeatures\": \"constant\",\n  \"weights\": null,\n  \"description\": \"Illustrative model configuration\"\n}",
+      "project": [
+        "Protein Classification"
+      ],
+      "tags": "",
+      "key": "model",
+      "author": "",
+      "year": "",
+      "pos": 1,
+      "marks": [],
+      "related": [
+        "py",
+        "comparison"
+      ],
+      "attached": false
+    },
+    {
+      "id": "comparison",
+      "title": "Ring and Triangle Comparison",
+      "type": "Experiment",
+      "format": "Markdown",
+      "body": "# Ring and Triangle Comparison\n\n**Question** Can a graph readout distinguish a ring from two disconnected triangles?\n\n## Setup\n\nCompare two six-node graphs, assigning the value one to each node. At each round, each node takes the mean of its neighbors.\n\n| Graph | Degree | Pooled Value | Triangles |\n| --- | --- | --- | --- |\n| Ring | 2 | 1 | 0 |\n| Two triangles | 2 | 1 | 2 |\n\n## Finding\n\nBoth graphs produce a pooled value of one. Triangle counts preserve a distinction that this baseline misses. This is a hand-calculated example.\n",
+      "project": [
+        "Protein Classification"
+      ],
+      "tags": "",
+      "key": "comparison",
+      "author": "",
+      "year": "",
+      "pos": 1,
+      "marks": [],
+      "related": [
+        "ellison2026",
+        "py",
+        "contact",
+        "model"
+      ],
+      "attached": false
+    },
+    {
+      "id": "time",
+      "title": "Averages on Irregular Timelines",
+      "type": "Article",
+      "format": "Markdown",
+      "body": "# Averages on Irregular Timelines\n\nConsider readings of 2, 8 and 4 taken at three different hours. Their sample mean is always 14/3. Their time average can change with the sampling gaps.\n\n| Hours | Sample Mean | Time Average |\n| --- | --- | --- |\n| 0, 1, 2 | 4.67 | 5.50 |\n| 0, 1, 12 | 4.67 | 5.92 |\n| 0, 6, 12 | 4.67 | 5.50 |\n\nThe time averages assume a straight line between adjacent points. The last two schedules share the same window, so comparing them isolates spacing.",
+      "project": [
+        "Time Series"
+      ],
+      "tags": "Sampling, Interpolation",
+      "key": "time",
+      "author": "Lina Park",
+      "year": "2026",
+      "pos": 1,
+      "marks": [],
+      "related": [],
+      "venue": "Research OS · Sample article",
+      "attached": false
+    },
+    {
+      "id": "bayes",
+      "title": "Prior and Posterior",
+      "type": "Document",
+      "format": "Markdown",
+      "body": "# Prior and Posterior\n\nStart with a uniform prior for a success probability. Observing seven successes in ten independent trials leads to the following posterior.\n\n$$p \\mid x \\sim \\operatorname{Beta}(8,4)$$\n\nThe posterior mean is $8/12$. How would a more concentrated prior affect this estimate?",
+      "project": [
+        "Bayesian Statistics"
+      ],
+      "tags": "Bayesian Statistics",
+      "key": "bayes",
+      "author": "",
+      "year": "",
+      "pos": 1,
+      "marks": [],
+      "related": [],
+      "attached": false
+    },
+    {
+      "id": "app",
+      "title": "Graph Explorer",
+      "type": "Application",
+      "format": "Explorer",
+      "body": "",
+      "project": [
+        "Protein Classification",
+        "Graph Learning"
+      ],
+      "tags": "Interactive, Graphs",
+      "key": "app",
+      "author": "",
+      "year": "",
+      "pos": 1,
+      "marks": [],
+      "related": [
+        "py",
+        "comparison",
+        "contact"
+      ],
+      "attached": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "r": "ellison2026",
+      "p": 1,
+      "color": 0,
+      "quote": "Graph neural networks can capture both local residue interactions and global structural patterns.",
+      "text": "Use this to frame the motivation for graph-based methods in the literature review.",
+      "section": "Abstract"
+    },
+    {
+      "id": "n2",
+      "r": "ellison2026",
+      "p": 1,
+      "color": 1,
+      "quote": "The order of the beads stays the same, yet the first and last beads now share a neighborhood.",
+      "text": "A good example of how spatial proximity differs from sequence proximity.",
+      "section": "Introduction"
+    },
+    {
+      "id": "n3",
+      "r": "ellison2026",
+      "p": 3,
+      "color": 2,
+      "quote": "The two graphs have different connectivity but identical pooled representations.",
+      "text": "Compare this with the triangle-count experiment.",
+      "section": "Graph Readout"
+    },
+    {
+      "id": "n4",
+      "r": "py",
+      "p": 1,
+      "color": 3,
+      "quote": "",
+      "text": "Keep this example next to the graph readout section.",
+      "section": ""
+    },
+    {
+      "id": "n5",
+      "r": "review",
+      "p": 1,
+      "color": 0,
+      "quote": "",
+      "text": "Include the comparison table once the argument is clear.",
+      "section": ""
+    },
+    {
+      "id": "n6",
+      "r": "comparison",
+      "p": 1,
+      "color": 1,
+      "quote": "",
+      "text": "Test another regular graph with eight nodes.",
+      "section": ""
+    }
+  ],
+  "projects": [
+    "Protein Classification",
+    "Graph Learning",
+    "Bayesian Statistics",
+    "Time Series"
+  ],
+  "active": "ellison2026",
+  "tabs": [
+    "ellison2026",
+    "review",
+    "py"
+  ],
+  "draft": "review",
+  "recent": [
+    "ellison2026",
+    "review",
+    "py",
+    "pooling"
+  ],
+  "theme": "light",
+  "versions": [],
+  "rev": 0
+}
